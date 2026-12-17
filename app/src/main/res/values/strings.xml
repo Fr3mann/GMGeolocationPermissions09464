@@ -14,4 +14,8 @@
     <string name="lon">Долгота (lon)</string>
     <string name="accuracy">Точность: ±%1$d м · провайдер: %2$s</string>
     <string name="activity_not_found">Activity not found</string>
+    <string name="btn_show_saved_locations">Показать</string>
+    <string name="saved_locations_title">Сохранённые точки</string>
+    <string name="saved_locations_empty">Пока нет сохранённых точек</string>
+    <string name="btn_close">Закрыть</string>
 </resources>

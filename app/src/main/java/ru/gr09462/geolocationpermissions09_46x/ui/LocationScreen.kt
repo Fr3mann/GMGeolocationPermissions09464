@@ -13,14 +13,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +43,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.gr09462.geolocationpermissions09_46x.R
+import ru.gr09462.geolocationpermissions09_46x.data.LocationPoint
 import ru.gr09462.geolocationpermissions09_46x.viewmodels.LocationUiState
 import ru.gr09462.geolocationpermissions09_46x.viewmodels.LocationViewModel
 
@@ -48,6 +55,7 @@ private val LOCATION_PERMISSIONS = arrayOf(
 @Composable
 fun LocationScreen(viewModel: LocationViewModel = viewModel()){
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val savedLocations by viewModel.savedLocations.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = remember(context){ context.findActivity() }
 
@@ -94,7 +102,17 @@ fun LocationScreen(viewModel: LocationViewModel = viewModel()){
 
         LocationUiState.Waiting -> WaitingContent()
 
-        is LocationUiState.Coordinates -> CoordinatesContent(s)
+        is LocationUiState.Coordinates -> CoordinatesContent(
+            state = s,
+            onShowSavedLocations = viewModel::showSavedLocations,
+        )
+    }
+
+    savedLocations?.let { locations ->
+        SavedLocationsDialog(
+            locations = locations,
+            onDismiss = viewModel::dismissSavedLocations,
+        )
     }
 
 }
@@ -186,7 +204,10 @@ private fun MessageContent(text: String, buttonText: String, onClick: () -> Unit
 }
 
 @Composable
-private fun CoordinatesContent(state: LocationUiState.Coordinates) {
+private fun CoordinatesContent(
+    state: LocationUiState.Coordinates,
+    onShowSavedLocations: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -209,7 +230,46 @@ private fun CoordinatesContent(state: LocationUiState.Coordinates) {
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+        Spacer(Modifier.height(24.dp))
+        Button(onClick = onShowSavedLocations) {
+            Text(stringResource(R.string.btn_show_saved_locations))
+        }
     }
+}
+
+@Composable
+private fun SavedLocationsDialog(
+    locations: List<LocationPoint>,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.saved_locations_title)) },
+        text = {
+            if (locations.isEmpty()) {
+                Text(stringResource(R.string.saved_locations_empty))
+            } else {
+                LazyColumn(modifier = Modifier.heightIn(max = 400.dp)) {
+                    items(items = locations, key = LocationPoint::id) { point ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 12.dp),
+                        ) {
+                            Text("${stringResource(R.string.lat)}: %.6f".format(point.latitude))
+                            Text("${stringResource(R.string.lon)}: %.6f".format(point.longitude))
+                        }
+                        HorizontalDivider()
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.btn_close))
+            }
+        },
+    )
 }
 
 /** LocalContext в Compose может быть обёрткой — разматываем до Activity. */
