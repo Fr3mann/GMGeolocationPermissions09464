@@ -13,6 +13,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val LOCATION_TIMEOUT_MS = 10_000L
 
@@ -63,7 +64,7 @@ class LocationTracker(context: Context) {
     @SuppressLint("MissingPermission")
     private suspend fun requestSingleFreshLocation(provider: String): DeviceLocationResult =
         try {
-            val location = withTimeoutOrNull(LOCATION_TIMEOUT_MS) {
+            val location = withTimeoutOrNull(LOCATION_TIMEOUT_MS.milliseconds) {
                 callbackFlow {
                     val listener = LocationListener { location -> trySend(location) }
                     locationManager.requestLocationUpdates(

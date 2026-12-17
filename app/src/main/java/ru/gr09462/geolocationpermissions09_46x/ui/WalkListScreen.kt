@@ -16,7 +16,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -41,7 +40,6 @@ import ru.gr09462.geolocationpermissions09_46x.data.location.WalkDistanceCalcula
 import ru.gr09462.geolocationpermissions09_46x.ui.viewmodel.WalkListUiState
 import ru.gr09462.geolocationpermissions09_46x.ui.viewmodel.WalkViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WalkListScreen(
     viewModel: WalkViewModel,
