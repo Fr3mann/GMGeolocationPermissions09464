@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">GeolocationPermissions09-46x</string>
+    <string name="app_name">Прогулки</string>
     <string name="geo_off">Геолокация выключена в настройках системы.\nРазрешение есть, но координаты получить нельзя.</string>
     <string name="btn_open_geo_settings">Открыть настройки геолокации</string>
     <string name="current_coordinates_screen">Этот экран показывает ваши текущие координаты.\nДля этого нужен доступ к геолокации.</string>
